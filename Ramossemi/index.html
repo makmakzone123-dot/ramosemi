@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeRoute — Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       LOGIN SCREEN
+  ═══════════════════════════════════════════════ -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-bg"></div>
+    <div class="login-card">
+      <div class="login-logo">
+        <div class="login-logo-icon">🚸</div>
+        <div>
+          <h1>SafeRoute</h1>
+          <small>Admin Portal</small>
+        </div>
+      </div>
+
+      <div class="login-tabs">
+        <div class="login-tab active" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="login-tab" onclick="switchAuthTab('register')">Register</div>
+      </div>
+
+      <!-- Sign In Form -->
+      <div id="loginForm">
+        <div id="loginError"></div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="admin" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="login-submit" onclick="doLogin()">Sign In →</button>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" style="display:none">
+        <div id="regError"></div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="regUser" placeholder="newuser">
+          </div>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="regName" placeholder="Jane Smith">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="regPass" placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label>Confirm Password</label>
+            <input type="password" id="regConfirm" placeholder="••••••••">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="regRole">
+            <option value="">Select role...</option>
+            <option value="Super Admin">Super Admin</option>
+            <option value="Safety Officer">Safety Officer</option>
+          </select>
+        </div>
+        <button class="login-submit" onclick="doRegister()">Create Account →</button>
+      </div>
+
+      <p class="login-hint">Demo credentials: <strong>admin</strong> / <strong>admin123</strong></p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       MAIN APP
+  ═══════════════════════════════════════════════ -->
+  <div id="mainApp" class="app" style="display:none">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-icon">🚸</div>
+        <h1>SafeRoute</h1>
+        <span>Admin Portal</span>
+      </div>
+
+      <nav class="nav">
+        <div class="nav-section">Overview</div>
+        <div class="nav-item active" onclick="navigate('dashboard')">
+          <span class="icon">⬛</span> Dashboard
+        </div>
+        <div class="nav-section">Hazards</div>
+        <div class="nav-item" onclick="navigate('hazards')">
+          <span class="icon">⚠</span> All Reports
+        </div>
+        <div class="nav-item" onclick="navigate('report')">
+          <span class="icon">＋</span> New Report
+        </div>
+        <div class="nav-section" id="adminSection">Admin</div>
+        <div class="nav-item" id="accountsNav" onclick="navigate('accounts')">
+          <span class="icon">👥</span> Accounts
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="user-pill">
+          <div class="avatar" id="sidebarAvatar">—</div>
+          <div class="user-info">
+            <div class="name" id="sidebarName">—</div>
+            <div class="role" id="sidebarRole">—</div>
+          </div>
+          <button class="logout-btn" onclick="doLogout()" title="Logout">↪</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+      <!-- DASHBOARD SCREEN -->
+      <div id="screen-dashboard" class="screen active">
+        <div class="topbar">
+          <h2>Dashboard</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-ghost" onclick="loadDashboard()">↺ Refresh</button>
+          </div>
+        </div>
+        <div class="content" id="dashContent">
+          <div class="loading"><div class="spinner"></div> Loading stats...</div>
+        </div>
+      </div>
+
+      <!-- HAZARDS SCREEN -->
+      <div id="screen-hazards" class="screen">
+        <div class="topbar">
+          <h2>Hazard Reports</h2>
+          <div class="topbar-actions">
+            <button class="btn btn-primary" onclick="openCreateModal()">＋ New Report</button>
+          </div>
+        </div>
+        <div class="content">
+          <div class="filters">
+            <input type="text" class="search-input" id="searchInput"
+              placeholder="🔍  Search hazards..." oninput="filterHazards()">
+            <select class="filter-select" id="statusFilter" onchange="filterHazards()">
+              <option value="">All Status</option>
+              <option value="Open">Open</option>
+              <option value="In-Progress">In-Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+            <select class="filter-select" id="severityFilter" onchange="filterHazards()">
+              <option value="">All Severity</option>
+              <option value="5">5 – Critical</option>
+              <option value="4">4 – High</option>
+              <option value="3">3 – Medium</option>
+              <option value="2">2 – Low</option>
+              <option value="1">1 – Minimal</option>
+            </select>
+            <select class="filter-select" id="roleFilter" onchange="filterHazards()">
+              <option value="">All Reporters</option>
+              <option value="Parent">Parent</option>
+              <option value="Teacher">Teacher</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <div class="table-header">
+              <h3>Reports</h3>
+              <span class="table-count" id="hazardCount">0 reports</span>
+            </div>
+            <div id="hazardTableBody"></div>
+          </div>
+          <div id="hazardPagination" class="pagination"></div>
+        </div>
+      </div>
+
+      <!-- REPORT SCREEN (public form) -->
+      <div id="screen-report" class="screen">
+        <div class="topbar">
+          <h2>Submit Hazard Report</h2>
+        </div>
+        <div class="content">
+          <div class="report-public">
+            <div class="report-card">
+              <h3>🚸 Report a Safety Hazard</h3>
+              <p>Help keep school routes safe. Anyone can submit a report — no login required.</p>
+
+              <div id="reportError"></div>
+              <div id="reportSuccess"></div>
+
+              <div class="form-group">
+                <label>School Name</label>
+                <input type="text" id="repSchool" placeholder="e.g. Lincoln Elementary">
+              </div>
+              <div class="form-group">
+                <label>Hazard Type</label>
+                <input type="text" id="repType"
+                  placeholder="e.g. Broken Crosswalk Light, Pothole, Speeding...">
+              </div>
+
+              <div class="form-section-title">Severity Level</div>
+              <div class="sev-picker" id="repSevPicker">
+                <button class="sev-pick-btn" onclick="selectSev(1)">1<br><span>Minimal</span></button>
+                <button class="sev-pick-btn" onclick="selectSev(2)">2<br><span>Low</span></button>
+                <button class="sev-pick-btn" onclick="selectSev(3)">3<br><span>Medium</span></button>
+                <button class="sev-pick-btn" onclick="selectSev(4)">4<br><span>High</span></button>
+                <button class="sev-pick-btn" onclick="selectSev(5)">5<br><span>Critical</span></button>
+              </div>
+
+              <div class="form-section-title">Location</div>
+              <div class="form-group">
+                <label>Address</label>
+                <input type="text" id="repAddr" placeholder="Street address or landmark">
+              </div>
+              <div class="loc-row">
+                <div class="form-group">
+                  <label>Latitude</label>
+                  <input type="number" id="repLat" placeholder="34.0522" step="0.0001">
+                </div>
+                <div class="form-group">
+                  <label>Longitude</label>
+                  <input type="number" id="repLng" placeholder="-118.2437" step="0.0001">
+                </div>
+              </div>
+
+              <div class="form-section-title">Who are you?</div>
+              <div class="reporter-tabs" id="repRolePicker">
+                <button class="reporter-tab" onclick="selectRepRole('Parent')">👨‍👩‍👧 Parent</button>
+                <button class="reporter-tab" onclick="selectRepRole('Teacher')">👩‍🏫 Teacher</button>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn-primary" onclick="submitReport()">Submit Report</button>
+                <button class="btn btn-ghost" onclick="resetReportForm()">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACCOUNTS SCREEN -->
+      <div id="screen-accounts" class="screen">
+        <div class="topbar">
+          <h2>Admin Accounts</h2>
+        </div>
+        <div class="content">
+          <div id="accountsContent">
+            <div class="loading"><div class="spinner"></div> Loading accounts...</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /mainApp -->
+
+  <!-- ═══════════════════════════════════════════════
+       HAZARD MODAL (create / edit)
+  ═══════════════════════════════════════════════ -->
+  <div class="modal-overlay hidden" id="hazardModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">New Hazard Report</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="modalError"></div>
+
+        <div class="form-group">
+          <label>School Name</label>
+          <input type="text" id="mSchool" placeholder="e.g. Lincoln Elementary">
+        </div>
+        <div class="form-group">
+          <label>Hazard Type</label>
+          <input type="text" id="mType" placeholder="e.g. Broken Crosswalk Light">
+        </div>
+
+        <div class="form-section-title">Severity</div>
+        <div class="sev-picker" id="mSevPicker">
+          <button class="sev-pick-btn" onclick="selectModalSev(1)">1<br><span>Minimal</span></button>
+          <button class="sev-pick-btn" onclick="selectModalSev(2)">2<br><span>Low</span></button>
+          <button class="sev-pick-btn" onclick="selectModalSev(3)">3<br><span>Medium</span></button>
+          <button class="sev-pick-btn" onclick="selectModalSev(4)">4<br><span>High</span></button>
+          <button class="sev-pick-btn" onclick="selectModalSev(5)">5<br><span>Critical</span></button>
+        </div>
+
+        <div class="form-section-title">Location</div>
+        <div class="form-group">
+          <label>Address</label>
+          <input type="text" id="mAddr" placeholder="Street address or landmark">
+        </div>
+        <div class="loc-row">
+          <div class="form-group">
+            <label>Latitude</label>
+            <input type="number" id="mLat" placeholder="34.0522" step="0.0001">
+          </div>
+          <div class="form-group">
+            <label>Longitude</label>
+            <input type="number" id="mLng" placeholder="-118.2437" step="0.0001">
+          </div>
+        </div>
+
+        <div class="form-section-title">Reporter Role</div>
+        <div class="reporter-tabs" id="mRolePicker">
+          <button class="reporter-tab" onclick="selectModalRole('Parent')">👨‍👩‍👧 Parent</button>
+          <button class="reporter-tab" onclick="selectModalRole('Teacher')">👩‍🏫 Teacher</button>
+        </div>
+
+        <div id="editStatusWrap" style="display:none;margin-top:16px">
+          <div class="form-section-title">Status</div>
+          <select class="filter-select" id="mStatus" style="width:100%;padding:10px 14px;font-size:14px">
+            <option value="Open">Open</option>
+            <option value="In-Progress">In-Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" id="modalSubmitBtn" onclick="submitModal()">Create Report</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon">✓</span>
+    <span id="toastMsg">Done</span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
